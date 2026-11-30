@@ -51,6 +51,18 @@
       padding: 20px;
     }
 
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
     .btn {
       display: inline-block;
       background: var(--accent);
@@ -102,10 +114,37 @@
       </div>
     </section>
     <section id="why" class="section">
-      <div class="container"></div>
+      <div class="container">
+        <div class="grid-2">
+          <div class="cell">
+            <h2>Проблема</h2>
+            <p>Попросить ChatGPT «придумать вопросы про музыку» может каждый. Но половина «фактов» — выдумка, и вечер превращается в спор о том, кто прав.</p>
+          </div>
+          <div class="cell">
+            <h2>Решение</h2>
+            <p>LLM пишет черновик, но в раунд попадают только вопросы, чьи факты прошли проверку по базе из 500+ артистов. Ни один вопрос не попадёт в игру непроверенным.</p>
+          </div>
+        </div>
+      </div>
     </section>
     <section id="how" class="section">
-      <div class="container"></div>
+      <div class="container">
+        <h2>Как это работает</h2>
+        <div class="grid-3">
+          <div class="cell">
+            <h3>1. Пишешь тему</h3>
+            <p>Например: «русский рок 90-х».</p>
+          </div>
+          <div class="cell">
+            <h3>2. Генерация и проверка</h3>
+            <p>Черновик от LLM, каждый факт сверяется с базой — выживают только настоящие.</p>
+          </div>
+          <div class="cell">
+            <h3>3. Дуэль</h3>
+            <p>Получаешь .pak, загружаешь в SIGame, зовёшь друзей — онлайн-игра готова.</p>
+          </div>
+        </div>
+      </div>
     </section>
     <section id="cta" class="section">
       <div class="container"></div>
