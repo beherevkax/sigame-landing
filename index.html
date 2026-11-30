@@ -61,6 +61,22 @@
       text-decoration: none;
     }
 
+    #hero {
+      text-align: center;
+      padding: 96px 0 64px;
+    }
+
+    #hero h1 {
+      color: var(--accent);
+      font-size: clamp(2rem, 8vw, 3.25rem);
+    }
+
+    #hero p {
+      font-size: 1.15rem;
+      max-width: 34em;
+      margin: 0 auto 28px;
+    }
+
     @media (min-width: 640px) {
       .cell {
         padding: 28px;
@@ -79,7 +95,11 @@
 <body>
   <main>
     <section id="hero" class="section">
-      <div class="container"></div>
+      <div class="container">
+        <h1>ЧЬЯ КОМАНДА ЗНАЕТ МУЗЫКУ ЛУЧШЕ?</h1>
+        <p>Назови тему — соберу проверенный раунд для SIGame на ваш вечер. Дуэль онлайн, 2–3 друга, один час.</p>
+        <a class="btn" href="https://t.me/USERNAME">ХОЧУ ТАКОЙ РАУНД →</a>
+      </div>
     </section>
     <section id="why" class="section">
       <div class="container"></div>
