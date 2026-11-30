@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Музыкальные дуэли для SIGame</title>
+  <meta name="description" content="Скажи тему — получи проверенный музыкальный раунд для SIGame и устрой друзьям дуэль онлайн.">
+  <style>
+    :root {
+      --bg: #0a1a40;
+      --cell-bg: #12306b;
+      --accent: #ffd21e;
+      --text: #f2f0e9;
+      --muted: #b9c2dd;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.6;
+    }
+
+    h1, h2, h3 {
+      line-height: 1.2;
+    }
+
+    h2 {
+      color: var(--accent);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .section {
+      padding: 48px 0;
+    }
+
+    .cell {
+      background: var(--cell-bg);
+      border: 1px solid rgba(255, 210, 30, 0.4);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #0a1a40;
+      font-weight: 700;
+      padding: 14px 28px;
+      border-radius: 6px;
+      text-decoration: none;
+    }
+
+    @media (min-width: 640px) {
+      .cell {
+        padding: 28px;
+      }
+    }
+
+    @media (max-width: 479px) {
+      .btn {
+        display: block;
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="hero" class="section">
+      <div class="container"></div>
+    </section>
+    <section id="why" class="section">
+      <div class="container"></div>
+    </section>
+    <section id="how" class="section">
+      <div class="container"></div>
+    </section>
+    <section id="cta" class="section">
+      <div class="container"></div>
+    </section>
+  </main>
+</body>
+</html>
