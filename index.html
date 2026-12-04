@@ -159,6 +159,72 @@
     #demo .question-list li {
       margin: 10px 0;
     }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    #demo .theme-card.locked {
+      display: block;
+      cursor: default;
+    }
+
+    #demo .locked-name {
+      display: block;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    #demo .locked-badge {
+      display: block;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin: 6px 0 14px;
+    }
+
+    #code-input {
+      display: block;
+      width: 100%;
+      padding: 12px 14px;
+      margin: 0 0 10px;
+      border: 1px solid rgba(255, 210, 30, 0.4);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    #code-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    #demo .theme-card.locked .btn {
+      display: block;
+      width: 100%;
+    }
+
+    #demo .locked-hint,
+    #code-error {
+      margin: 12px 0 0;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    #demo .locked-hint {
+      color: var(--muted);
+    }
+
+    #demo .theme-card.locked a,
+    #code-error a {
+      color: var(--accent);
+    }
+
+    #code-error {
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -206,10 +272,18 @@
     <section id="demo" class="section">
       <div class="container">
         <h2>Попробовать</h2>
-        <p>Две темы из боевого пакета, уже сыгранного с друзьями. Выбери одну — собери раунд и скачай настоящий файл для SIGame.</p>
+        <p>Две темы из боевого пакета, уже сыгранного с друзьями, открыты сразу. Третья — из базы проверенных фактов — открывается кодом из Telegram. Выбери тему — собери раунд и скачай настоящий файл для SIGame.</p>
         <div class="grid-2" id="theme-grid">
           <div class="cell theme-card" data-key="obrazovanie" role="button" tabindex="0">Образование названия групп</div>
           <div class="cell theme-card" data-key="rekordy" role="button" tabindex="0">Рекорды</div>
+          <div class="cell theme-card locked" id="locked-card" data-key="goda-osnovaniya">
+            <span class="locked-name">Годы основания</span>
+            <span class="locked-badge">по коду</span>
+            <input id="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="код из Telegram" aria-label="Код из Telegram">
+            <button class="btn" id="unlock-btn" type="button">ОТКРЫТЬ ТЕМУ</button>
+            <p class="locked-hint">Код — в <a href="https://t.me/beherevka">Telegram</a>: напиши — выдам.</p>
+            <p id="code-error" role="alert" hidden>Код не подошёл — проверь опечатку. Напиши в <a href="https://t.me/beherevka">Telegram</a> — выдам рабочий.</p>
+          </div>
         </div>
         <div class="actions">
           <button class="btn" id="build-btn" type="button" disabled>СОБРАТЬ РАУНД</button>
@@ -222,7 +296,7 @@
           </div>
           <p class="small">Демо: раунд собран из заранее проверенных фактов. Генерация по любой теме — в самом инструменте.</p>
         </div>
-        <noscript><p class="small">Для сборки файла нужен включённый JavaScript.</p></noscript>
+        <noscript><p class="small">Темы видны и без JavaScript, но для сборки файла и открытия темы по коду нужен включённый JavaScript.</p></noscript>
       </div>
     </section>
     <section id="cta" class="section">
@@ -238,6 +312,10 @@
   <script>
     (function () {
       'use strict';
+
+      // Код доступа к закрытой теме. Это рукопожатие, а не замок: код виден
+      // в исходнике страницы, и мы этого не скрываем. Смена кода — одна строка здесь.
+      var ACCESS_CODE = 'дуэль';
 
       var THEMES = {
         obrazovanie: {
@@ -262,6 +340,18 @@
             { price: 900, text: 'Назовите название самого продаваемого рок альбома в мире.', answer: 'Dark Side of the Moon' },
             { price: 1200, text: 'Назовите группу, песня которой занесена в книгу рекордов Гиннеса как самая короткая.', answer: 'Napalm Death - You suffer' },
             { price: 1500, text: 'Самая длинная рок песня в чарте Billboard Hot 100(Можно назвать либо группу, либо песню).', answer: 'TOOL  - Fear Inoculum  (10 минут 21 секунда).' }
+          ]
+        },
+        'goda-osnovaniya': {
+          name: 'Годы основания🗒',
+          fileSlug: 'goda-osnovaniya',
+          duration: '00:00:20',
+          questions: [
+            { price: 200, text: 'В каком году была основана группа 311?', answer: '1988' },
+            { price: 400, text: 'В каком году была основана группа 4 Non Blondes?', answer: '1989' },
+            { price: 600, text: 'В каком году была основана группа 3 Doors Down?', answer: '1996' },
+            { price: 800, text: 'В каком году была основана группа 10 Years?', answer: '1999' },
+            { price: 1000, text: 'В каком году была основана группа 12 Stones?', answer: '2000' }
           ]
         }
       };
@@ -408,20 +498,23 @@
       var listEl = document.getElementById('question-list');
       var downloadBtn = document.getElementById('download-btn');
       var cards = Array.prototype.slice.call(document.querySelectorAll('.theme-card'));
+      var lockedCard = document.getElementById('locked-card');
 
-      cards.forEach(function (card) {
-        card.addEventListener('click', function () {
-          selectedKey = card.getAttribute('data-key');
-          cards.forEach(function (c) { c.classList.toggle('selected', c === card); });
-          buildBtn.disabled = false;
-          resultBox.hidden = true;
-        });
+      function selectCard(card) {
+        selectedKey = card.getAttribute('data-key');
+        cards.forEach(function (c) { c.classList.toggle('selected', c === card); });
+        buildBtn.disabled = false;
+        resultBox.hidden = true;
+      }
+
+      function bindCard(card) {
+        card.addEventListener('click', function () { selectCard(card); });
         card.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectCard(card); }
         });
-      });
+      }
 
-      buildBtn.addEventListener('click', function () {
+      function buildRound() {
         if (!selectedKey) return;
         var theme = THEMES[selectedKey];
         listEl.innerHTML = '';
@@ -435,7 +528,66 @@
           listEl.appendChild(li);
         });
         resultBox.hidden = false;
+      }
+
+      cards.forEach(function (card) {
+        if (card === lockedCard) return;
+        bindCard(card);
       });
+
+      buildBtn.addEventListener('click', buildRound);
+
+      var codeInput = document.getElementById('code-input');
+      var unlockBtn = document.getElementById('unlock-btn');
+      var codeError = document.getElementById('code-error');
+      var lockedBadge = lockedCard.querySelector('.locked-badge');
+      var lockedHint = lockedCard.querySelector('.locked-hint');
+
+      function normalizeCode(value) {
+        return String(value || '').trim().toLowerCase();
+      }
+
+      function lockedCardClick(e) {
+        if (e.target === codeInput || e.target === unlockBtn) return;
+        codeInput.focus();
+      }
+
+      lockedCard.addEventListener('click', lockedCardClick);
+
+      function attemptUnlock() {
+        if (normalizeCode(codeInput.value) === normalizeCode(ACCESS_CODE)) {
+          unlock();
+        } else {
+          codeError.hidden = false;
+          codeInput.value = '';
+          codeInput.focus();
+        }
+      }
+
+      unlockBtn.addEventListener('click', attemptUnlock);
+      codeInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); attemptUnlock(); }
+      });
+
+      function unlock() {
+        lockedCard.classList.remove('locked');
+        lockedCard.setAttribute('role', 'button');
+        lockedCard.setAttribute('tabindex', '0');
+        codeInput.hidden = true;
+        unlockBtn.hidden = true;
+        lockedBadge.hidden = true;
+        lockedHint.hidden = true;
+        codeError.hidden = true;
+        lockedCard.removeEventListener('click', lockedCardClick);
+        // Обработчики вешаем на следующем тике: иначе тот же клик/Enter,
+        // который открыл тему, всплывёт до карточки и тут же спрячет состав.
+        setTimeout(function () {
+          bindCard(lockedCard);
+          selectCard(lockedCard);
+          buildRound();
+          if (resultBox.scrollIntoView) resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 0);
+      }
 
       downloadBtn.addEventListener('click', function (e) {
         e.preventDefault();
@@ -452,6 +604,9 @@
         setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
       });
 
+      // Тест-хук: __sigameDemo.build('<ключ темы>') возвращает байты .siq-пакета
+      // (для ручных проверок из консоли, без кликов по интерфейсу).
+      // Ключи: obrazovanie, rekordy, goda-osnovaniya.
       window.__sigameDemo = { build: function (key) { return buildPackage(THEMES[key]); } };
     })();
   </script>
