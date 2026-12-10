@@ -183,6 +183,14 @@
       margin: 6px 0 14px;
     }
 
+    #demo .locked-sub {
+      display: block;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin: 4px 0 0;
+    }
+
     #code-input {
       display: block;
       width: 100%;
@@ -272,24 +280,28 @@
     <section id="demo" class="section">
       <div class="container">
         <h2>Попробовать</h2>
-        <p>Две темы из боевого пакета, уже сыгранного с друзьями, открыты сразу. Третья — из базы проверенных фактов — открывается кодом из Telegram. Выбери тему — собери раунд и скачай настоящий файл для SIGame.</p>
+        <p>Две темы из боевого пакета, уже сыгранного с друзьями, открыты сразу. Пак из базы проверенных фактов — Годы основания и Дебютные альбомы — открывается кодом из Telegram. Выбери тему — собери раунд и скачай настоящий файл для SIGame.</p>
         <div class="grid-2" id="theme-grid">
           <div class="cell theme-card" data-key="obrazovanie" role="button" tabindex="0">Образование названия групп</div>
           <div class="cell theme-card" data-key="rekordy" role="button" tabindex="0">Рекорды</div>
-          <div class="cell theme-card locked" id="locked-card" data-key="goda-osnovaniya">
-            <span class="locked-name">Годы основания</span>
+          <div class="cell theme-card locked" id="locked-card">
+            <span class="locked-name">Пак: 2 темы из базы</span>
+            <span class="locked-sub">Годы основания · Дебютные альбомы</span>
             <span class="locked-badge">по коду</span>
             <input id="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="код из Telegram" aria-label="Код из Telegram">
-            <button class="btn" id="unlock-btn" type="button">ОТКРЫТЬ ТЕМУ</button>
+            <button class="btn" id="unlock-btn" type="button">ОТКРЫТЬ ПАК</button>
             <p class="locked-hint">Код — в <a href="https://t.me/beherevka">Telegram</a>: напиши — выдам.</p>
             <p id="code-error" role="alert" hidden>Код не подошёл — проверь опечатку. Напиши в <a href="https://t.me/beherevka">Telegram</a> — выдам рабочий.</p>
           </div>
+          <div class="cell theme-card pack-card" data-key="goda-osnovaniya" role="button" tabindex="0" hidden>Годы основания</div>
+          <div class="cell theme-card pack-card" data-key="debyutnye-albumy" role="button" tabindex="0" hidden>Дебютные альбомы</div>
         </div>
         <div class="actions">
           <button class="btn" id="build-btn" type="button" disabled>СОБРАТЬ РАУНД</button>
         </div>
         <div id="round-result" class="cell" hidden>
           <p><strong>✔ Проверено по базе: 5 из 5.</strong> Ответы спрятаны до самой игры.</p>
+          <p class="small" id="pack-note" hidden>В скачанный .siq войдут все темы пака: 2 темы × 5 вопросов = 10, одним раундом.</p>
           <ol class="question-list" id="question-list"></ol>
           <div class="actions">
             <a class="btn" id="download-btn" href="#">СКАЧАТЬ .SIQ</a>
@@ -316,6 +328,12 @@
       // Код доступа к закрытой теме. Это рукопожатие, а не замок: код виден
       // в исходнике страницы, и мы этого не скрываем. Смена кода — одна строка здесь.
       var ACCESS_CODE = 'дуэль';
+
+      // Пак за кодом: темы из базы проверенных фактов. Скачивание любой темы
+      // пака отдаёт один .siq со всеми темами — полный пак одним раундом.
+      var PACK_KEYS = ['goda-osnovaniya', 'debyutnye-albumy'];
+      var PACK_NAME = 'База фактов🗒';
+      var PACK_FILE = 'sigame-pak.siq';
 
       var THEMES = {
         obrazovanie: {
@@ -352,6 +370,18 @@
             { price: 600, text: 'В каком году была основана группа 3 Doors Down?', answer: '1996' },
             { price: 800, text: 'В каком году была основана группа 10 Years?', answer: '1999' },
             { price: 1000, text: 'В каком году была основана группа 12 Stones?', answer: '2000' }
+          ]
+        },
+        'debyutnye-albumy': {
+          name: 'Дебютные альбомы🗒',
+          fileSlug: 'debyutnye-albumy',
+          duration: '00:00:20',
+          questions: [
+            { price: 200, text: 'Какой альбом стал дебютным для группы 4 Non Blondes?', answer: 'Bigger, Better, Faster, More!' },
+            { price: 400, text: 'Какой альбом стал дебютным для группы 311?', answer: 'Music' },
+            { price: 600, text: 'Какой альбом стал дебютным для группы 3 Doors Down?', answer: 'The Better Life' },
+            { price: 800, text: 'Какой альбом стал дебютным для группы 10 Years?', answer: 'Into the Half Moon' },
+            { price: 1000, text: 'В каком году вышел дебютный альбом группы 12 Stones?', answer: '2002' }
           ]
         }
       };
@@ -465,31 +495,44 @@
         return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear();
       }
 
-      function buildContentXml(theme) {
-        var questionsXml = '';
-        for (var i = 0; i < theme.questions.length; i++) {
-          var q = theme.questions[i];
-          questionsXml += '<question price="' + q.price + '">'
-            + '<params><param name="question" type="content">'
-            + '<item duration="' + theme.duration + '">' + esc(q.text) + '</item>'
-            + '</param></params>'
-            + '<right><answer>' + esc(q.answer) + '</answer></right>'
-            + '</question>';
+      function buildContentXml(packageName, themes) {
+        var themesXml = '';
+        for (var t = 0; t < themes.length; t++) {
+          var theme = themes[t];
+          var questionsXml = '';
+          for (var i = 0; i < theme.questions.length; i++) {
+            var q = theme.questions[i];
+            questionsXml += '<question price="' + q.price + '">'
+              + '<params><param name="question" type="content">'
+              + '<item duration="' + theme.duration + '">' + esc(q.text) + '</item>'
+              + '</param></params>'
+              + '<right><answer>' + esc(q.answer) + '</answer></right>'
+              + '</question>';
+          }
+          themesXml += '<theme name="' + esc(theme.name) + '"><questions>' + questionsXml + '</questions></theme>';
         }
         return '<?xml version="1.0" encoding="utf-8"?>'
-          + '<package name="' + esc(theme.name) + '" version="5" id="' + guid() + '" date="' + today() + '" difficulty="5" xmlns="https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd">'
+          + '<package name="' + esc(packageName) + '" version="5" id="' + guid() + '" date="' + today() + '" difficulty="5" xmlns="https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd">'
           + '<info><authors><author>shedi</author></authors></info>'
-          + '<rounds><round name="1"><themes><theme name="' + esc(theme.name) + '"><questions>'
-          + questionsXml
-          + '</questions></theme></themes></round></rounds></package>';
+          + '<rounds><round name="1"><themes>'
+          + themesXml
+          + '</themes></round></rounds></package>';
+      }
+
+      function buildZipFromXml(packageName, themes) {
+        var enc = new TextEncoder();
+        return buildZip([
+          { name: 'content.xml', data: enc.encode(buildContentXml(packageName, themes)) },
+          { name: 'quality.marker', data: new Uint8Array(0) }
+        ]);
       }
 
       function buildPackage(theme) {
-        var enc = new TextEncoder();
-        return buildZip([
-          { name: 'content.xml', data: enc.encode(buildContentXml(theme)) },
-          { name: 'quality.marker', data: new Uint8Array(0) }
-        ]);
+        return buildZipFromXml(theme.name, [theme]);
+      }
+
+      function buildPackPackage() {
+        return buildZipFromXml(PACK_NAME, PACK_KEYS.map(function (k) { return THEMES[k]; }));
       }
 
       var selectedKey = null;
@@ -497,14 +540,21 @@
       var resultBox = document.getElementById('round-result');
       var listEl = document.getElementById('question-list');
       var downloadBtn = document.getElementById('download-btn');
+      var packNote = document.getElementById('pack-note');
       var cards = Array.prototype.slice.call(document.querySelectorAll('.theme-card'));
       var lockedCard = document.getElementById('locked-card');
+      var packCards = Array.prototype.slice.call(document.querySelectorAll('.pack-card'));
+
+      function isPackKey(key) {
+        return PACK_KEYS.indexOf(key) !== -1;
+      }
 
       function selectCard(card) {
         selectedKey = card.getAttribute('data-key');
         cards.forEach(function (c) { c.classList.toggle('selected', c === card); });
         buildBtn.disabled = false;
         resultBox.hidden = true;
+        downloadBtn.textContent = isPackKey(selectedKey) ? 'СКАЧАТЬ ПАК .SIQ' : 'СКАЧАТЬ .SIQ';
       }
 
       function bindCard(card) {
@@ -527,6 +577,7 @@
           li.appendChild(document.createTextNode(q.text));
           listEl.appendChild(li);
         });
+        packNote.hidden = !isPackKey(selectedKey);
         resultBox.hidden = false;
       }
 
@@ -540,8 +591,6 @@
       var codeInput = document.getElementById('code-input');
       var unlockBtn = document.getElementById('unlock-btn');
       var codeError = document.getElementById('code-error');
-      var lockedBadge = lockedCard.querySelector('.locked-badge');
-      var lockedHint = lockedCard.querySelector('.locked-hint');
 
       function normalizeCode(value) {
         return String(value || '').trim().toLowerCase();
@@ -570,34 +619,26 @@
       });
 
       function unlock() {
-        lockedCard.classList.remove('locked');
-        lockedCard.setAttribute('role', 'button');
-        lockedCard.setAttribute('tabindex', '0');
-        codeInput.hidden = true;
-        unlockBtn.hidden = true;
-        lockedBadge.hidden = true;
-        lockedHint.hidden = true;
-        codeError.hidden = true;
+        lockedCard.hidden = true;
         lockedCard.removeEventListener('click', lockedCardClick);
-        // Обработчики вешаем на следующем тике: иначе тот же клик/Enter,
-        // который открыл тему, всплывёт до карточки и тут же спрячет состав.
-        setTimeout(function () {
-          bindCard(lockedCard);
-          selectCard(lockedCard);
-          buildRound();
-          if (resultBox.scrollIntoView) resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }, 0);
+        codeError.hidden = true;
+        packCards.forEach(function (c) { c.hidden = false; });
+        // Выбираем первую тему пака сразу: человек видит состав и кнопку скачивания.
+        selectCard(packCards[0]);
+        buildRound();
+        if (resultBox.scrollIntoView) resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
       downloadBtn.addEventListener('click', function (e) {
         e.preventDefault();
         if (!selectedKey) return;
-        var theme = THEMES[selectedKey];
-        var bytes = buildPackage(theme);
+        var pack = isPackKey(selectedKey);
+        // Любая тема пака скачивается как полный пак: все темы, один раунд.
+        var bytes = pack ? buildPackPackage() : buildPackage(THEMES[selectedKey]);
         var url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
         var tmp = document.createElement('a');
         tmp.href = url;
-        tmp.download = 'sigame-demo-' + theme.fileSlug + '.siq';
+        tmp.download = pack ? PACK_FILE : 'sigame-demo-' + THEMES[selectedKey].fileSlug + '.siq';
         document.body.appendChild(tmp);
         tmp.click();
         document.body.removeChild(tmp);
@@ -606,8 +647,13 @@
 
       // Тест-хук: __sigameDemo.build('<ключ темы>') возвращает байты .siq-пакета
       // (для ручных проверок из консоли, без кликов по интерфейсу).
-      // Ключи: obrazovanie, rekordy, goda-osnovaniya.
-      window.__sigameDemo = { build: function (key) { return buildPackage(THEMES[key]); } };
+      // Ключи: obrazovanie, rekordy, goda-osnovaniya, debyutnye-albumy, pak (полный пак).
+      window.__sigameDemo = {
+        build: function (key) {
+          if (key === 'pak') return buildPackPackage();
+          return buildPackage(THEMES[key]);
+        }
+      };
     })();
   </script>
 </body>
