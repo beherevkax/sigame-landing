@@ -280,13 +280,13 @@
     <section id="demo" class="section">
       <div class="container">
         <h2>Попробовать</h2>
-        <p>Две темы из боевого пакета, уже сыгранного с друзьями, открыты сразу. Пак из базы проверенных фактов — Годы основания и Дебютные альбомы — открывается кодом из Telegram. Выбери тему — собери раунд и скачай настоящий файл для SIGame.</p>
+        <p>Две темы из боевого пакета, уже сыгранного с друзьями, открыты сразу. Пак из базы проверенных фактов — Годы основания, Дебютные альбомы и Откуда они — открывается кодом из Telegram. Выбери тему — собери раунд и скачай настоящий файл для SIGame.</p>
         <div class="grid-2" id="theme-grid">
           <div class="cell theme-card" data-key="obrazovanie" role="button" tabindex="0">Образование названия групп</div>
           <div class="cell theme-card" data-key="rekordy" role="button" tabindex="0">Рекорды</div>
           <div class="cell theme-card locked" id="locked-card">
-            <span class="locked-name">Пак: 2 темы из базы</span>
-            <span class="locked-sub">Годы основания · Дебютные альбомы</span>
+            <span class="locked-name">Пак: 3 темы из базы</span>
+            <span class="locked-sub">Годы основания · Дебютные альбомы · Откуда они</span>
             <span class="locked-badge">по коду</span>
             <input id="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="код из Telegram" aria-label="Код из Telegram">
             <button class="btn" id="unlock-btn" type="button">ОТКРЫТЬ ПАК</button>
@@ -295,20 +295,21 @@
           </div>
           <div class="cell theme-card pack-card" data-key="goda-osnovaniya" role="button" tabindex="0" hidden>Годы основания</div>
           <div class="cell theme-card pack-card" data-key="debyutnye-albumy" role="button" tabindex="0" hidden>Дебютные альбомы</div>
+          <div class="cell theme-card pack-card" data-key="otkuda-oni" role="button" tabindex="0" hidden>Откуда они</div>
         </div>
         <div class="actions">
           <button class="btn" id="build-btn" type="button" disabled>СОБРАТЬ РАУНД</button>
         </div>
         <div id="round-result" class="cell" hidden>
           <p><strong>✔ Проверено по базе: 5 из 5.</strong> Ответы спрятаны до самой игры.</p>
-          <p class="small" id="pack-note" hidden>В скачанный .siq войдут все темы пака: 2 темы × 5 вопросов = 10, одним раундом.</p>
+          <p class="small" id="pack-note" hidden>В скачанный .siq войдут все темы пака: 3 темы × 5 вопросов = 15, одним раундом.</p>
           <ol class="question-list" id="question-list"></ol>
           <div class="actions">
             <a class="btn" id="download-btn" href="#">СКАЧАТЬ .SIQ</a>
           </div>
           <p class="small">Демо: раунд собран из заранее проверенных фактов. Генерация по любой теме — в самом инструменте.</p>
         </div>
-        <noscript><p class="small">Темы видны и без JavaScript, но для сборки файла и открытия темы по коду нужен включённый JavaScript.</p></noscript>
+        <noscript><p class="small">Темы видны и без JavaScript, но для сборки файла и открытия пака по коду нужен включённый JavaScript.</p></noscript>
       </div>
     </section>
     <section id="cta" class="section">
@@ -331,7 +332,7 @@
 
       // Пак за кодом: темы из базы проверенных фактов. Скачивание любой темы
       // пака отдаёт один .siq со всеми темами — полный пак одним раундом.
-      var PACK_KEYS = ['goda-osnovaniya', 'debyutnye-albumy'];
+      var PACK_KEYS = ['goda-osnovaniya', 'debyutnye-albumy', 'otkuda-oni'];
       var PACK_NAME = 'База фактов🗒';
       var PACK_FILE = 'sigame-pak.siq';
 
@@ -382,6 +383,18 @@
             { price: 600, text: 'Какой альбом стал дебютным для группы 3 Doors Down?', answer: 'The Better Life' },
             { price: 800, text: 'Какой альбом стал дебютным для группы 10 Years?', answer: 'Into the Half Moon' },
             { price: 1000, text: 'В каком году вышел дебютный альбом группы 12 Stones?', answer: '2002' }
+          ]
+        },
+        'otkuda-oni': {
+          name: 'Откуда они🗒',
+          fileSlug: 'otkuda-oni',
+          duration: '00:00:20',
+          questions: [
+            { price: 200, text: 'В каком городе была основана группа Aerosmith?', answer: 'Бостон, Массачусетс, США' },
+            { price: 400, text: 'В каком городе была основана группа A Perfect Circle?', answer: 'Лос-Анджелес, Калифорния, США' },
+            { price: 600, text: 'В каком городе была основана группа Accept?', answer: 'Золинген, Германия' },
+            { price: 800, text: 'В каком городе была основана группа A Day To Remember?', answer: 'Окала, Флорида, США' },
+            { price: 1000, text: 'В каком городе была основана группа Adept?', answer: 'Векшё, Швеция' }
           ]
         }
       };
@@ -647,7 +660,7 @@
 
       // Тест-хук: __sigameDemo.build('<ключ темы>') возвращает байты .siq-пакета
       // (для ручных проверок из консоли, без кликов по интерфейсу).
-      // Ключи: obrazovanie, rekordy, goda-osnovaniya, debyutnye-albumy, pak (полный пак).
+      // Ключи: obrazovanie, rekordy, goda-osnovaniya, debyutnye-albumy, otkuda-oni, pak (полный пак).
       window.__sigameDemo = {
         build: function (key) {
           if (key === 'pak') return buildPackPackage();
